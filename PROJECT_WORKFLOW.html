@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lens Project Workflow</title>
+  <style>
+    @page { size: A4; margin: 0; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #e8edf4;
+      color: #172033;
+      font: 10.5pt/1.45 "Segoe UI", Arial, sans-serif;
+    }
+    .page {
+      position: relative;
+      width: 210mm;
+      height: 297mm;
+      margin: 12mm auto;
+      padding: 17mm 18mm 18mm;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 8px 30px rgba(15, 23, 42, .14);
+    }
+    .eyebrow {
+      color: #087eaa;
+      font-size: 8pt;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 5mm 0 2mm; font-size: 27pt; line-height: 1.08; }
+    h2 { margin: 0 0 2mm; font-size: 15pt; }
+    h3 { margin: 0 0 1mm; font-size: 11pt; }
+    p { margin: 1mm 0 2mm; }
+    .subtitle { color: #526179; font-size: 12pt; }
+    .intro, .note {
+      margin: 6mm 0;
+      padding: 4mm 5mm;
+      border-left: 3px solid #0ea5e9;
+      border-radius: 2mm;
+      background: #eff8fc;
+    }
+    .flow {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3mm;
+      margin-top: 5mm;
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 9mm 1fr;
+      gap: 2mm;
+      min-height: 30mm;
+      padding: 3mm;
+      border: 1px solid #dce5ef;
+      border-radius: 2mm;
+      background: #fbfdff;
+    }
+    .number {
+      display: grid;
+      width: 8mm;
+      height: 8mm;
+      place-items: center;
+      border-radius: 50%;
+      background: #0e7490;
+      color: white;
+      font-weight: 800;
+    }
+    .step p { margin: 0; color: #526179; font-size: 9.5pt; }
+    .simple-flow {
+      margin-top: 5mm;
+      padding: 4mm;
+      border: 1px solid #cfe7f1;
+      border-radius: 2mm;
+      background: #f2fbff;
+      color: #164e63;
+      font-weight: 700;
+      text-align: center;
+    }
+    .code {
+      display: inline-block;
+      margin-top: 1mm;
+      padding: 2mm 3mm;
+      border-radius: 1.5mm;
+      background: #101827;
+      color: #a5f3fc;
+      font: 9.5pt Consolas, monospace;
+    }
+    .footer {
+      position: absolute;
+      right: 18mm;
+      bottom: 9mm;
+      left: 18mm;
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 3mm;
+      color: #7b8798;
+      font-size: 8pt;
+    }
+    .page-two { break-before: page; page-break-before: always; }
+    .page-two {
+      padding-top: 13mm;
+      font-size: 9.8pt;
+      line-height: 1.34;
+    }
+    .page-two h1 { margin-top: 3mm; margin-bottom: 1mm; font-size: 24pt; }
+    .page-two .subtitle { margin-bottom: 2mm; }
+    .panel {
+      margin: 2mm 0;
+      padding: 3mm 4mm;
+      border: 1px solid #dce5ef;
+      border-radius: 2mm;
+      background: #fbfdff;
+    }
+    .panel ul { margin: 1mm 0 0; padding-left: 5mm; }
+    .panel li { margin: .5mm 0; }
+    .page-two .note { margin: 2mm 0; padding: 3mm 4mm; }
+    .page-two .badge { margin-top: .5mm; }
+    .badge {
+      display: inline-block;
+      margin: 1mm 1mm 0 0;
+      padding: 1mm 2mm;
+      border-radius: 4mm;
+      background: #e0f2fe;
+      color: #075985;
+      font-size: 8pt;
+      font-weight: 700;
+    }
+    @media print {
+      body { background: white; }
+      .page { margin: 0; box-shadow: none; }
+      .page-two { break-before: page; page-break-before: always; }
+    }
+    @media screen and (max-width: 760px) {
+      .page { width: 100%; height: auto; min-height: 297mm; margin: 0 0 12px; }
+      .flow { grid-template-columns: 1fr; }
+      .footer { position: static; margin-top: 10mm; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="page">
+      <div class="eyebrow">Lens · Project workflow · Page 1 of 2</div>
+      <h1>How Lens Works</h1>
+      <p class="subtitle">Lens is a local-first tool for analyzing public claims about possible cyber incidents.</p>
+      <div class="intro">
+        <strong>In one sentence:</strong> Lens takes written reports about possible cyber incidents,
+        saves them safely in a local database, looks for repeated clues, and helps an analyst decide
+        what may deserve a closer look.
+      </div>
+
+      <h2>Part 1 — Get information into Lens</h2>
+      <div class="flow">
+        <article class="step">
+          <div class="number">1</div>
+          <div>
+            <h3>Start with a report</h3>
+            <p>The project uses an OSINT report: information gathered from public reporting. Each incident row describes an actor, platform, victim, claim, status, date, and source.</p>
+          </div>
+        </article>
+        <article class="step">
+          <div class="number">2</div>
+          <div>
+            <h3>Load the rows</h3>
+            <p><code>load_company_data.py</code> reads the report tables and turns each incident into a consistent Lens observation. It also adds the five supplied India listing summaries as text.</p>
+          </div>
+        </article>
+        <article class="step">
+          <div class="number">3</div>
+          <div>
+            <h3>Look for clues</h3>
+            <p><code>extractor.py</code> scans each message for recognizable items such as email addresses, IP addresses, PGP strings, cryptocurrency wallets, and .onion names.</p>
+          </div>
+        </article>
+        <article class="step">
+          <div class="number">4</div>
+          <div>
+            <h3>Save a protected record</h3>
+            <p><code>db.py</code> saves the observation, its date, and its extracted clues in the local <code>lens.db</code> SQLite file. Each saved record is linked to the previous one with a SHA-256 hash.</p>
+          </div>
+        </article>
+        <article class="step">
+          <div class="number">5</div>
+          <div>
+            <h3>Add records by hand, too</h3>
+            <p>The Intake Form lets an analyst enter an observation directly. Lens extracts the same kinds of clues and stores the entry in the same database.</p>
+          </div>
+        </article>
+        <article class="step">
+          <div class="number">6</div>
+          <div>
+            <h3>Keep claims in context</h3>
+            <p>Country, status, victim, offer, and source are kept with the observation so an analyst can see where a claim came from and how certain it is.</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="simple-flow">
+        Report or form → clean observation → clue search → local database
+      </div>
+
+      <div class="note">
+        <strong>Simple comparison:</strong> Think of the database as a notebook. The hash chain is
+        like numbered pages where each page refers to the one before it, making unexpected edits
+        easier to notice.
+      </div>
+
+      <div class="footer"><span>Lens · Local-first CTI analysis</span><span>1 / 2</span></div>
+    </section>
+
+    <section class="page page-two">
+      <div class="eyebrow">Lens · Project workflow · Page 2 of 2</div>
+      <h1>From Records to Review</h1>
+      <p class="subtitle">How Lens organizes observations and helps people investigate carefully.</p>
+
+      <div class="panel">
+        <h2>Part 2 — Organize and compare</h2>
+        <ul>
+          <li><strong>Choose filters:</strong> Country and risk tier filters narrow the records shown in the dashboard.</li>
+          <li><strong>Group activity:</strong> <code>engines.py</code> groups records by actor name and calculates a priority score from recorded activity and keywords.</li>
+          <li><strong>Spot possible links:</strong> Lens compares shared clues, writing patterns, and similar names. A suggested match is only a lead—not proof that two handles belong to the same person.</li>
+          <li><strong>Review evidence:</strong> The leaderboard shows profiles and scores; the corkboard draws connections; Human Approval lets the analyst approve or reject proposed matches.</li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <h2>Part 3 — Use the AI Analyst tools</h2>
+        <ul>
+          <li><strong>AI Briefs:</strong> Builds a readable summary from the selected records and can download it as Markdown.</li>
+          <li><strong>Persona Comparison:</strong> Shows shared clues and writing-style similarity side by side.</li>
+          <li><strong>Threat Triage:</strong> Checks pasted text for clues and common intent patterns, then suggests a careful next step.</li>
+          <li><strong>Ask Lens:</strong> Answers supported questions from the filtered records and cites the record handle plus part of its hash.</li>
+        </ul>
+        <p><strong>AI modes:</strong> Offline mode works without sending data anywhere. Optional model requests are restricted by the app to local computer services.</p>
+      </div>
+
+      <div class="panel">
+        <h2>What the eight tabs are for</h2>
+        <span class="badge">Intake Form</span>
+        <span class="badge">Ranked Leaderboard</span>
+        <span class="badge">Detective Corkboard</span>
+        <span class="badge">Human Approval</span>
+        <span class="badge">AI Briefs</span>
+        <span class="badge">Persona Comparison</span>
+        <span class="badge">Threat Triage</span>
+        <span class="badge">Ask Lens</span>
+      </div>
+
+      <div class="note">
+        <strong>To run it:</strong> Open a terminal in the project folder, install the packages from
+        <code>requirements.txt</code>, then start the app:
+        <div class="code">streamlit run app.py</div>
+        <p>To reload the report dataset, run <code>python load_company_data.py</code>. This loader
+        resets the database before loading, so use it only when you intend to replace its current records.</p>
+      </div>
+
+      <div class="note">
+        <strong>Important:</strong> Lens organizes public claims and possible clues. It does not
+        prove a breach or identify a real person. Analysts should verify sources, preserve uncertainty,
+        and never visit suspicious leak or .onion links just to check them.
+      </div>
+
+      <div class="footer"><span>Lens · Local-first CTI analysis</span><span>2 / 2</span></div>
+    </section>
+  </main>
+</body>
+</html>
