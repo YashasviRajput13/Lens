@@ -527,7 +527,60 @@ st.markdown(
         color: #CBD5E1;
         font-size: .78rem;
     }
+    .lens-world-map {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 310px;
+        min-height: 430px;
+        overflow: hidden;
+        border: 1px solid var(--lens-border);
+        border-radius: 14px;
+        background: #0B1120;
+    }
+    .lens-map-canvas {
+        min-width: 0;
+        padding: 12px;
+        background:
+            radial-gradient(ellipse at 63% 45%, rgba(30, 41, 59, .38), transparent 58%),
+            #0B1120;
+    }
+    .lens-map-canvas svg { display: block; width: 100%; height: auto; }
+    .lens-map-panel {
+        padding: 20px 18px;
+        border-left: 1px solid var(--lens-border);
+        background: linear-gradient(160deg, #171923, #111827 70%);
+    }
+    .lens-map-heading { margin: 0 0 5px; color: #F1F5F9; font-size: 1.05rem; font-weight: 750; }
+    .lens-map-caption { margin: 0 0 18px; color: #94A3B8; font-size: .78rem; }
+    .lens-map-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 22px; }
+    .lens-map-stat strong { display: block; color: #F8FAFC; font-size: 1.15rem; }
+    .lens-map-stat span { color: #94A3B8; font-size: .62rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .lens-map-list-head, .lens-map-row {
+        display: grid;
+        grid-template-columns: 24px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 8px;
+    }
+    .lens-map-list-head {
+        padding: 9px 2px;
+        border-bottom: 1px solid #334155;
+        color: #94A3B8;
+        font-size: .65rem;
+        font-weight: 700;
+        letter-spacing: .07em;
+        text-transform: uppercase;
+    }
+    .lens-map-row { min-height: 39px; border-bottom: 1px solid rgba(51, 65, 85, .55); color: #CBD5E1; font-size: .78rem; }
+    .lens-map-rank { color: #94A3B8; }
+    .lens-map-country { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lens-map-count { color: #F1F5F9; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .lens-map-bar { height: 4px; margin-top: 3px; border-radius: 99px; background: #263345; }
+    .lens-map-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #F97316, #EF4444); }
+    .lens-map-note { margin: 14px 0 0; color: #94A3B8; font-size: .68rem; line-height: 1.45; }
     .lens-chat-starters { margin: 5px 0 12px; }
+    @media (max-width: 1200px) {
+        .lens-world-map { grid-template-columns: 1fr; }
+        .lens-map-panel { border-top: 1px solid var(--lens-border); border-left: 0; }
+    }
     @media (max-width: 850px) {
         .lens-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .lens-hero { align-items: flex-start; }
@@ -715,6 +768,99 @@ with tabs[2]:
     if not users:
         st.info("Add observations or broaden filters to populate the graph.")
     else:
+        country_counts: dict[str, int] = {}
+        for record in records:
+            country_match = re.search(r"\[Country:\s*(.*?)\]", record["message"])
+            country = country_match.group(1).strip() if country_match else "Other"
+            country_counts[country] = country_counts.get(country, 0) + 1
+
+        country_coordinates = {
+            "Pakistan": (30.3753, 69.3451),
+            "India": (20.5937, 78.9629),
+            "China": (35.8617, 104.1954),
+            "Nepal": (28.3949, 84.1240),
+            "Bangladesh": (23.6850, 90.3563),
+        }
+        max_country_count = max(country_counts.values(), default=1)
+        map_markers = []
+        for country, count in country_counts.items():
+            coordinates = country_coordinates.get(country)
+            if coordinates is None:
+                continue
+            latitude, longitude = coordinates
+            x = (longitude + 180) / 360 * 1000
+            y = (90 - latitude) / 180 * 500
+            radius = 8 + 15 * count / max_country_count
+            map_markers.append(
+                f'<g><title>{_escape(country)}: {count:,} records</title>'
+                f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{radius + 7:.1f}" fill="#F97316" opacity=".12"/>'
+                f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{radius:.1f}" fill="#F97316" stroke="#FED7AA" stroke-width="2"/>'
+                f'<text x="{x:.1f}" y="{y + 4:.1f}" text-anchor="middle" fill="#111827" font-size="10" font-weight="800">{count}</text></g>'
+            )
+
+        ranked_countries = sorted(country_counts.items(), key=lambda item: (-item[1], item[0]))
+        total_country_records = sum(country_counts.values())
+        country_total = len(country_counts)
+        top_two_share = (
+            f"{100 * sum(count for _, count in ranked_countries[:2]) / total_country_records:.1f}%"
+            if total_country_records else "0%"
+        )
+        max_bar_count = max(country_counts.values(), default=1)
+        country_rows = "".join(
+            '<div class="lens-map-row">'
+            f'<span class="lens-map-rank">{index}</span>'
+            '<div class="lens-map-country">'
+            f'<span>{_escape(country)}</span>'
+            f'<div class="lens-map-bar"><span style="width:{100 * count / max_bar_count:.1f}%"></span></div>'
+            '</div>'
+            f'<span class="lens-map-count">{count:,}</span>'
+            '</div>'
+            for index, (country, count) in enumerate(ranked_countries[:8], start=1)
+        )
+        map_html = f"""
+        <div class="lens-world-map">
+          <div class="lens-map-canvas">
+            <svg viewBox="0 0 1000 500" role="img" aria-label="World map showing record counts by tagged country">
+              <defs>
+                <pattern id="lens-map-grid" width="50" height="50" patternUnits="userSpaceOnUse">
+                  <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#334155" stroke-width="1" opacity=".22"/>
+                </pattern>
+              </defs>
+              <rect width="1000" height="500" fill="url(#lens-map-grid)"/>
+              <g fill="#263241" stroke="#475569" stroke-width="2" stroke-linejoin="round" opacity=".9">
+                <path d="M80 105 L130 65 200 47 263 70 305 105 287 143 257 160 238 195 199 202 174 180 145 185 119 159 88 151Z"/>
+                <path d="M250 215 L282 225 305 250 300 285 319 315 306 350 293 389 273 362 266 327 247 295 238 258Z"/>
+                <path d="M440 100 L463 82 495 88 512 108 496 126 470 126 450 117Z"/>
+                <path d="M455 135 L495 125 529 148 541 190 527 226 510 262 489 294 472 264 465 226 448 188Z"/>
+                <path d="M500 94 L546 62 609 55 666 68 707 58 775 77 823 108 862 133 837 158 798 153 776 176 736 166 704 185 673 165 636 173 604 152 571 157 542 134Z"/>
+                <path d="M782 272 L826 263 867 283 878 315 852 340 810 335 785 311Z"/>
+                <path d="M884 352 L904 346 919 357 908 370 889 367Z"/>
+                <path d="M365 108 L381 97 393 104 387 119 373 122Z"/>
+                <path d="M415 125 L426 118 434 125 427 135Z"/>
+              </g>
+              <g fill="none" stroke="#64748B" stroke-width="1" opacity=".22">
+                <path d="M0 125H1000 M0 250H1000 M0 375H1000"/>
+                <path d="M250 0V500 M500 0V500 M750 0V500"/>
+              </g>
+              {''.join(map_markers)}
+            </svg>
+            <div class="lens-map-note">● Bubble size reflects record count · Pins show the report’s country tag, not an actor’s inferred location.</div>
+          </div>
+          <aside class="lens-map-panel">
+            <h3 class="lens-map-heading">Top countries</h3>
+            <p class="lens-map-caption">Records per country, highest first</p>
+            <div class="lens-map-stats">
+              <div class="lens-map-stat"><strong>{total_country_records:,}</strong><span>Records</span></div>
+              <div class="lens-map-stat"><strong>{country_total}</strong><span>Countries</span></div>
+              <div class="lens-map-stat"><strong>{top_two_share}</strong><span>Top 2 share</span></div>
+            </div>
+            <div class="lens-map-list-head"><span>#</span><span>Location</span><span>Records</span></div>
+            {country_rows or '<p class="lens-map-note">No country-tagged records match the current filters.</p>'}
+          </aside>
+        </div>
+        """
+        st.markdown(map_html, unsafe_allow_html=True)
+        st.markdown("#### Actor–Indicator Relationship Graph")
         st.markdown(
             '<div class="lens-legend"><span>🔵 Actor handle</span>'
             '<span>🟠 PGP / wallet / email indicators</span>'
